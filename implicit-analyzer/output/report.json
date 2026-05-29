@@ -1,0 +1,96 @@
+{
+  "findings": [
+    {
+      "file": "/Users/yuktaashok/Downloads/files (4)/implicit-analyzer/examples/safe.cpp",
+      "line": 14,
+      "column": 34,
+      "end_line": 14,
+      "end_column": 34,
+      "conversion": "float-to-int",
+      "from_type": "double",
+      "to_type": "int",
+      "context": "initialization",
+      "conversion_score": 8,
+      "context_score": 5,
+      "risk_score": 13,
+      "risk_level": "HIGH",
+      "snippet": "scale",
+      "fix": "static_cast<int>(scale)",
+      "message": "Implicit floating-point to integer conversion (double -> int) truncates the fractional part in initialization context.",
+      "metadata": {
+        "cast_kind": "FloatingToIntegral",
+        "parent_node": "CXXStaticCastExpr",
+        "parent_chain": "TranslationUnit > Function > CompoundStmt > DeclStmt > VarDecl > CXXStaticCastExpr > ImplicitCastExpr",
+        "enclosing_function": "explicit_loop_bound",
+        "from_width_bits": 64,
+        "to_width_bits": 32,
+        "from_signed": false,
+        "to_signed": true,
+        "in_macro": false
+      }
+    },
+    {
+      "file": "/Users/yuktaashok/Downloads/files (4)/implicit-analyzer/examples/safe.cpp",
+      "line": 46,
+      "column": 32,
+      "end_line": 46,
+      "end_column": 32,
+      "conversion": "signed-unsigned",
+      "from_type": "int",
+      "to_type": "std::size_t",
+      "context": "arithmetic",
+      "conversion_score": 7,
+      "context_score": 4,
+      "risk_score": 11,
+      "risk_level": "MEDIUM",
+      "snippet": "4",
+      "fix": "static_cast<std::size_t>(4)",
+      "message": "Implicit signedness change between int and std::size_t may reinterpret negative values in arithmetic context.",
+      "metadata": {
+        "cast_kind": "IntegralCast",
+        "parent_node": "BinaryOperator",
+        "parent_chain": "TranslationUnit > Function > CompoundStmt > ReturnStmt > CallExpr > BinaryOperator > ImplicitCastExpr",
+        "enclosing_function": "safe_alloc",
+        "from_width_bits": 32,
+        "to_width_bits": 64,
+        "from_signed": true,
+        "to_signed": false,
+        "in_macro": false
+      }
+    },
+    {
+      "file": "/Users/yuktaashok/Downloads/files (4)/implicit-analyzer/examples/safe.cpp",
+      "line": 67,
+      "column": 16,
+      "end_line": 67,
+      "end_column": 16,
+      "conversion": "signed-unsigned",
+      "from_type": "int",
+      "to_type": "std::size_t",
+      "context": "api-boundary",
+      "conversion_score": 7,
+      "context_score": 6,
+      "risk_score": 13,
+      "risk_level": "HIGH",
+      "snippet": "1024",
+      "fix": "static_cast<std::size_t>(1024)",
+      "message": "Implicit signedness change between int and std::size_t may reinterpret negative values in api-boundary context.",
+      "metadata": {
+        "cast_kind": "IntegralCast",
+        "parent_node": "CallExpr",
+        "parent_chain": "TranslationUnit > Function > CompoundStmt > CallExpr > ImplicitCastExpr",
+        "enclosing_function": "main",
+        "from_width_bits": 32,
+        "to_width_bits": 64,
+        "from_signed": true,
+        "to_signed": false,
+        "in_macro": false
+      }
+    }
+  ],
+  "summary": {
+    "high": 2,
+    "medium": 1,
+    "total": 3
+  }
+}

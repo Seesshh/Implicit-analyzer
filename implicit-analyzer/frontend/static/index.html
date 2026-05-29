@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Implicit Conversion Hazard Analyzer</title>
+
+    <!-- Distinctive font pairing: JetBrains Mono for code/UI, Fraunces for the
+         display header. Both via fontshare/google to avoid system-font defaults. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-mark">⌗</span>
+        <span class="brand-text">
+            <span class="brand-title">Implicit Conversion Hazard Analyzer</span>
+            <span class="brand-sub">Clang LibTooling · AST-driven · risk-scored</span>
+        </span>
+    </div>
+    <nav class="tabs">
+        <button class="tab active" data-view="analyzer">Analyzer</button>
+        <button class="tab" data-view="evaluation">Evaluation</button>
+    </nav>
+    <div class="health" id="health">checking…</div>
+</header>
+
+<!-- ============ ANALYZER VIEW ============ -->
+<main class="layout view" id="view-analyzer">
+
+    <!-- LEFT: file picker -->
+    <aside class="pane pane-files">
+        <div class="pane-head">
+            <h2>Sources</h2>
+            <label class="upload-btn" title="Upload a .c/.cpp/.h file">
+                <input type="file" id="upload-input" accept=".c,.cpp,.cc,.cxx,.h,.hpp,.hh" hidden>
+                + upload
+            </label>
+        </div>
+        <div class="file-list" id="file-list">
+            <div class="empty">loading…</div>
+        </div>
+    </aside>
+
+    <!-- MIDDLE: findings list -->
+    <section class="pane pane-findings">
+        <div class="pane-head">
+            <h2>Findings</h2>
+            <button id="run-btn" class="run-btn" disabled>▶ run analysis</button>
+        </div>
+
+        <div class="summary-row" id="summary-row">
+            <div class="summary-card summary-high">
+                <span class="summary-num" id="sum-high">—</span>
+                <span class="summary-label">high</span>
+            </div>
+            <div class="summary-card summary-medium">
+                <span class="summary-num" id="sum-medium">—</span>
+                <span class="summary-label">medium</span>
+            </div>
+            <div class="summary-card summary-total">
+                <span class="summary-num" id="sum-total">—</span>
+                <span class="summary-label">total</span>
+            </div>
+        </div>
+
+        <div class="findings-list" id="findings-list">
+            <div class="empty">pick a file on the left, then hit <em>run analysis</em>.</div>
+        </div>
+    </section>
+
+    <!-- RIGHT: source viewer + metadata -->
+    <section class="pane pane-source">
+        <div class="pane-head">
+            <h2 id="source-title">Source</h2>
+            <div class="legend">
+                <span class="legend-dot legend-high"></span>high
+                <span class="legend-dot legend-medium"></span>medium
+            </div>
+        </div>
+        <div class="source-wrap" id="source-wrap">
+            <div class="empty">no file loaded.</div>
+        </div>
+        <!-- Metadata inspector: fills when a finding is selected -->
+        <div class="metadata-panel" id="metadata-panel" hidden>
+            <div class="metadata-head">AST metadata</div>
+            <dl class="metadata-grid" id="metadata-grid"></dl>
+        </div>
+    </section>
+
+</main>
+
+<!-- ============ EVALUATION VIEW ============ -->
+<main class="eval-layout view" id="view-evaluation" hidden>
+    <div class="eval-scroll">
+        <div class="eval-header">
+            <h2>Evaluation Dashboard</h2>
+            <button id="eval-reload" class="run-btn">⟳ reload results</button>
+        </div>
+        <p class="eval-intro" id="eval-intro">
+            Deliverables 4 &amp; 5 — OSS codebase scan, CVE pattern coverage,
+            and false-positive comparison against <code>-Wconversion</code>.
+        </p>
+        <div id="eval-body">
+            <div class="empty">loading evaluation results…</div>
+        </div>
+    </div>
+</main>
+
+<!-- Detail dialog shown when a finding row is clicked -->
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+        <button class="modal-close" id="modal-close" aria-label="close">×</button>
+        <div id="modal-content"></div>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

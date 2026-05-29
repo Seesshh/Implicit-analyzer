@@ -1,0 +1,121 @@
+[
+  {
+    "target": "bundled-examples",
+    "matches": [
+      {
+        "cve": "CVE-2018-6789",
+        "project": "exim",
+        "summary": "Off-by-one from signed/unsigned size miscalculation in base64 decode leading to heap overflow.",
+        "signature": {
+          "conversion": "signed-unsigned",
+          "contexts": [
+            "memory-allocation",
+            "arithmetic",
+            "api-boundary"
+          ]
+        },
+        "detected_pattern": true,
+        "supporting_finding_count": 5
+      },
+      {
+        "cve": "CVE-2016-5118",
+        "project": "ImageMagick",
+        "summary": "Negative size value reinterpreted as huge unsigned in memory allocation.",
+        "signature": {
+          "conversion": "signed-unsigned",
+          "contexts": [
+            "memory-allocation",
+            "api-boundary"
+          ]
+        },
+        "detected_pattern": true,
+        "supporting_finding_count": 4
+      },
+      {
+        "cve": "CVE-2017-7529",
+        "project": "nginx",
+        "summary": "Integer overflow in range filter from signed/unsigned confusion in length math.",
+        "signature": {
+          "conversion": "signed-unsigned",
+          "contexts": [
+            "arithmetic",
+            "comparison"
+          ]
+        },
+        "detected_pattern": true,
+        "supporting_finding_count": 5
+      },
+      {
+        "cve": "CVE-2019-11043",
+        "project": "php-fpm",
+        "summary": "Length underflow from narrowing/sign confusion enabling buffer write.",
+        "signature": {
+          "conversion": "narrowing-int",
+          "contexts": [
+            "arithmetic",
+            "api-boundary",
+            "memory-allocation"
+          ]
+        },
+        "detected_pattern": true,
+        "supporting_finding_count": 1
+      },
+      {
+        "cve": "CVE-2015-8540",
+        "project": "libpng",
+        "summary": "Read of negative-indexed buffer caused by signed value used as array index.",
+        "signature": {
+          "conversion": "signed-unsigned",
+          "contexts": [
+            "array-index"
+          ]
+        },
+        "detected_pattern": false,
+        "supporting_finding_count": 0
+      },
+      {
+        "cve": "CVE-2014-8128",
+        "project": "libtiff",
+        "summary": "float/int truncation in tile dimension math produces out-of-bounds access.",
+        "signature": {
+          "conversion": "float-to-int",
+          "contexts": [
+            "arithmetic",
+            "array-index",
+            "loop-bound"
+          ]
+        },
+        "detected_pattern": false,
+        "supporting_finding_count": 0
+      },
+      {
+        "cve": "CVE-2016-9533",
+        "project": "libtiff",
+        "summary": "Narrowing of pixel count into a smaller integer overflows an allocation size.",
+        "signature": {
+          "conversion": "narrowing-int",
+          "contexts": [
+            "memory-allocation",
+            "arithmetic"
+          ]
+        },
+        "detected_pattern": false,
+        "supporting_finding_count": 0
+      },
+      {
+        "cve": "CVE-2017-9047",
+        "project": "libxml2",
+        "summary": "Signed length compared against unsigned bound, bypassing a buffer check.",
+        "signature": {
+          "conversion": "signed-unsigned",
+          "contexts": [
+            "comparison",
+            "branch-condition"
+          ]
+        },
+        "detected_pattern": true,
+        "supporting_finding_count": 4
+      }
+    ]
+  }
+]

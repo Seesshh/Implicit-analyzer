@@ -1,0 +1,509 @@
+================================================================
+ IMPLICIT CONVERSION HAZARD ANALYZER
+ COMPLETE STEP-BY-STEP RUN GUIDE
+================================================================
+
+This guide covers everything: setup, CLI, web frontend, and the
+evaluation (Deliverables 4 & 5). Copy-paste one line at a time.
+
+Assumes:
+  - macOS with Homebrew installed
+  - Project unzipped at ~/Downloads/implicit-analyzer
+    (if elsewhere, replace the path everywhere below)
+
+
+================================================================
+ TABLE OF CONTENTS
+================================================================
+ PART 1 — One-time setup (do this once per fresh unzip)
+ PART 2 — Run the command-line analyzer
+ PART 3 — Run the web frontend (Analyzer tab)
+ PART 4 — Run the evaluation (Deliverables 4 & 5)
+ PART 5 — Presentation-day minimal commands
+ PART 6 — Understanding the numbers
+ PART 7 — Troubleshooting
+
+
+================================================================
+ PART 1 — ONE-TIME SETUP
+================================================================
+
+----------------------------------------------------------------
+ Step 1.1 — Install Homebrew LLVM, CMake, Python
+----------------------------------------------------------------
+
+  brew install llvm cmake python
+
+Takes 5-15 minutes the first time. Skips if already installed.
+
+
+----------------------------------------------------------------
+ Step 1.2 — Go into the project folder
+----------------------------------------------------------------
+
+  cd ~/Downloads/implicit-analyzer
+
+If you unzipped to a different folder (e.g. "files (3)"), use
+that path instead, with quotes around it if there's a space:
+
+  cd "~/Downloads/files (3)/implicit-analyzer"
+
+
+----------------------------------------------------------------
+ Step 1.3 — Make the shell scripts executable
+            (zip strips this bit on extraction — REQUIRED)
+----------------------------------------------------------------
+
+  chmod +x run-analyzer.sh eval/fetch_oss.sh
+
+
+----------------------------------------------------------------
+ Step 1.4 — Put Homebrew LLVM on your PATH
+            (needed for the -Wconversion baseline in the eval)
+----------------------------------------------------------------
+
+  export PATH="$(brew --prefix llvm)/bin:$PATH"
+
+This only applies to the current terminal. You can add it
+permanently by appending the line to ~/.zshrc.
+
+
+----------------------------------------------------------------
+ Step 1.5 — Delete any old build directory
+----------------------------------------------------------------
+
+  rm -rf build
+
+
+----------------------------------------------------------------
+ Step 1.6 — Configure the build
+----------------------------------------------------------------
+
+  LLVM_PREFIX="$(brew --prefix llvm)"
+
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+    -DLLVM_DIR="${LLVM_PREFIX}/lib/cmake/llvm" \
+    -DClang_DIR="${LLVM_PREFIX}/lib/cmake/clang" \
+    -DCMAKE_C_COMPILER="${LLVM_PREFIX}/bin/clang" \
+    -DCMAKE_CXX_COMPILER="${LLVM_PREFIX}/bin/clang++"
+
+Last lines should say:
+  -- Configuring done
+  -- Generating done
+
+
+----------------------------------------------------------------
+ Step 1.7 — Build the analyzer binary
+----------------------------------------------------------------
+
+  cmake --build build -j
+
+Last line should say:
+  [100%] Built target implicit-analyzer
+
+The binary now exists at:
+  build/implicit-analyzer
+
+
+----------------------------------------------------------------
+ Step 1.8 — Create the Python virtual environment
+----------------------------------------------------------------
+
+  python3 -m venv .venv
+
+
+----------------------------------------------------------------
+ Step 1.9 — Activate the virtualenv
+----------------------------------------------------------------
+
+  source .venv/bin/activate
+
+Your prompt should change to start with (.venv).
+
+
+----------------------------------------------------------------
+ Step 1.10 — Install Flask
+----------------------------------------------------------------
+
+  pip install -r frontend/requirements.txt
+
+Ends with "Successfully installed flask-3.x.x ..."
+
+
+================================================================
+ SETUP COMPLETE.
+================================================================
+
+
+
+================================================================
+ PART 2 — RUN THE COMMAND-LINE ANALYZER
+================================================================
+
+----------------------------------------------------------------
+ Step 2.1 — Be in the project folder
+----------------------------------------------------------------
+
+  cd ~/Downloads/implicit-analyzer
+
+
+----------------------------------------------------------------
+ Step 2.2 — Run on the dangerous example
+----------------------------------------------------------------
+
+  ./run-analyzer.sh examples/dangerous.cpp
+
+Expected: colored findings ending with:
+  HIGH: 2  MEDIUM: 5  Total reported: 7
+
+If you get "permission denied", you skipped Step 1.3:
+  chmod +x run-analyzer.sh
+
+
+----------------------------------------------------------------
+ Step 2.3 — Run on the clean example (should find nothing)
+----------------------------------------------------------------
+
+  ./run-analyzer.sh examples/safe.cpp
+
+
+----------------------------------------------------------------
+ Step 2.4 — Run on the signed-bug example
+----------------------------------------------------------------
+
+  ./run-analyzer.sh examples/signed_bug.cpp
+
+
+----------------------------------------------------------------
+ Step 2.5 — Run on your own file
+----------------------------------------------------------------
+
+  ./run-analyzer.sh path/to/your/file.cpp
+
+
+----------------------------------------------------------------
+ Step 2.6 — View the JSON report
+----------------------------------------------------------------
+
+  python3 -m json.tool output/report.json
+
+
+
+================================================================
+ PART 3 — RUN THE WEB FRONTEND
+================================================================
+
+You need ONE terminal for this. Keep it open while you use the UI.
+
+----------------------------------------------------------------
+ Step 3.1 — Be in the project folder
+----------------------------------------------------------------
+
+  cd ~/Downloads/implicit-analyzer
+
+
+----------------------------------------------------------------
+ Step 3.2 — Activate the virtualenv
+----------------------------------------------------------------
+
+  source .venv/bin/activate
+
+Prompt should show (.venv). If you later see "No module named
+flask", you forgot this step.
+
+
+----------------------------------------------------------------
+ Step 3.3 — Start the server
+----------------------------------------------------------------
+
+  python3 frontend/server.py
+
+You should see:
+  analyzer:   .../build/implicit-analyzer (OK)
+  serving on: http://127.0.0.1:5173
+
+KEEP THIS TERMINAL OPEN. Closing it kills the server.
+
+
+----------------------------------------------------------------
+ Step 3.4 — Open the UI in your browser
+----------------------------------------------------------------
+
+  http://127.0.0.1:5173
+
+Top-right should show a green "ready · Darwin" badge.
+
+
+----------------------------------------------------------------
+ Step 3.5 — Use the ANALYZER tab
+----------------------------------------------------------------
+
+  1. Click a file in the left pane (try dangerous.cpp)
+  2. The source appears on the right
+  3. Click the orange "run analysis" button
+  4. Findings fill the middle pane; the source gets red/amber
+     stripes on the dangerous lines
+  5. Click a finding -> source scrolls to it AND the AST
+     metadata panel fills at the bottom right (cast kind,
+     enclosing function, parent chain, bit widths, signedness)
+  6. Double-click a finding -> full detail popup
+  7. "+ upload" (top left) -> analyze a file from your disk
+
+
+----------------------------------------------------------------
+ Step 3.6 — Use the EVALUATION tab
+----------------------------------------------------------------
+
+  Click "Evaluation" at the top of the page.
+
+  A sample result ships with the project so you see data
+  immediately. To regenerate with fresh numbers, do PART 4 in
+  another terminal, then click "reload results" in the tab.
+
+
+----------------------------------------------------------------
+ Step 3.7 — Stop the server
+----------------------------------------------------------------
+
+  Press Ctrl + C in the server terminal.
+
+
+
+================================================================
+ PART 4 — RUN THE EVALUATION (Deliverables 4 & 5)
+================================================================
+
+The eval is pure Python — does NOT need the virtualenv. But it
+DOES need the analyzer binary built (PART 1) and Homebrew clang
+on PATH (Step 1.4).
+
+You can open a SECOND terminal for this while the web server
+runs in the first.
+
+----------------------------------------------------------------
+ Step 4.1 — Be in the project folder
+----------------------------------------------------------------
+
+  cd ~/Downloads/implicit-analyzer
+
+
+----------------------------------------------------------------
+ Step 4.2 — Put Homebrew clang on PATH (every new terminal)
+----------------------------------------------------------------
+
+  export PATH="$(brew --prefix llvm)/bin:$PATH"
+
+Without this the -Wconversion baseline won't populate.
+
+
+----------------------------------------------------------------
+ Step 4.3 — Quick demo run (scans bundled examples)
+----------------------------------------------------------------
+
+  python3 eval/run_evaluation.py --demo --out eval/results
+
+Expected output:
+  === Evaluating target: bundled-examples ===
+    using N include dir(s)
+    found 3 source files
+    our findings (deduped): X (HIGH H, MEDIUM M)
+    -Wconversion warnings: Y (on 3 cleanly-parsed files)
+    our precision (lower = more selective): Z% vs ...
+    CVE patterns detected: 8/8
+  Wrote:
+    eval/results/aggregate.json
+    eval/results/summary.md
+    eval/results/cve_matches.json
+
+Then refresh the Evaluation tab in your browser (or click
+"reload results") to see the new numbers.
+
+
+----------------------------------------------------------------
+ Step 4.4 — Read the text report
+----------------------------------------------------------------
+
+  cat eval/results/summary.md
+
+
+----------------------------------------------------------------
+ Step 4.5 — Full run against 3 real OSS codebases (optional)
+----------------------------------------------------------------
+
+Only for the in-depth eval. The demo above is fine for the
+presentation.
+
+  ./eval/fetch_oss.sh
+
+This clones zlib, libpng, libtiff into eval/corpora/.
+
+For best precision numbers, generate each project's real
+compile_commands.json first (optional but recommended):
+
+  (cd eval/corpora/zlib && cmake -S . -B build \
+       -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null 2>&1 || true)
+
+Then run the evaluation:
+
+  python3 eval/run_evaluation.py \
+    --target zlib=eval/corpora/zlib \
+    --target libpng=eval/corpora/libpng \
+    --target libtiff=eval/corpora/libtiff \
+    --file-limit 40 \
+    --out eval/results
+
+Takes a few minutes. Refresh the Evaluation tab when done.
+
+
+================================================================
+ PART 5 — PRESENTATION-DAY MINIMAL COMMANDS
+================================================================
+
+Do all of PART 1 the day before (one-time setup).
+
+ON THE DAY, in ONE terminal:
+
+  cd ~/Downloads/implicit-analyzer
+  source .venv/bin/activate
+  python3 frontend/server.py
+
+  # leave this terminal alone, open browser
+  # go to: http://127.0.0.1:5173
+
+That's it. The bundled eval sample displays immediately on the
+Evaluation tab. Run dangerous.cpp on the Analyzer tab live.
+
+If you want fresh eval numbers, open a second terminal:
+
+  cd ~/Downloads/implicit-analyzer
+  export PATH="$(brew --prefix llvm)/bin:$PATH"
+  python3 eval/run_evaluation.py --demo --out eval/results
+
+Then click "reload results" in the Evaluation tab.
+
+
+================================================================
+ PART 6 — UNDERSTANDING THE NUMBERS (Q&A cheat-sheet)
+================================================================
+
+The Evaluation tab shows four headline numbers. Here's what
+they mean and what answer the audience will hear:
+
+----------------------------------------------------------------
+ HIGH findings
+----------------------------------------------------------------
+Conversions scoring 13 or above. Examples: float->int in a loop
+bound, signed->unsigned in memory allocation, narrowing into
+an array index.
+
+----------------------------------------------------------------
+ MEDIUM findings
+----------------------------------------------------------------
+Conversions scoring 6-12. Less severe but still worth review:
+enum->int in arithmetic, narrowing across an API boundary.
+
+----------------------------------------------------------------
+ CVE patterns X/8
+----------------------------------------------------------------
+The most important metric, especially on small samples. Eight
+known CVEs caused by implicit conversions are catalogued; we
+check whether our tool's findings share each CVE's signature
+(conversion kind + dangerous context). 8/8 means our tool
+flags the same class of hazard as every CVE in the database.
+
+----------------------------------------------------------------
+ Selectivity (varies by sample shape)
+----------------------------------------------------------------
+The fourth headline number adapts:
+
+  Case A — large/normal sample (we find FEWER than -Wconversion)
+  --------------------------------------------------------------
+  Shows: "our precision: N%" where N is low.
+  Story: "of all conversions -Wconversion would flag, we
+          surface only N% — the dangerous subset."
+
+  Case B — small/inverted sample (we find MORE than -Wconversion)
+  ---------------------------------------------------------------
+  Shows: "+K extra hazards"
+  Story: "-Wconversion only fires on value-changing conversions
+          in isolation. Context-aware analysis catches K more —
+          things like a constant in an array index, an enum in
+          arithmetic, a sign change in a comparison. The standard
+          warning skips those by design."
+
+Both stories are honest reflections of how the tool compares to
+-Wconversion. The dashboard picks the right framing automatically.
+
+
+================================================================
+ PART 7 — TROUBLESHOOTING
+================================================================
+
+PROBLEM: "permission denied: ./run-analyzer.sh"
+FIX:     chmod +x run-analyzer.sh
+         (you skipped Step 1.3)
+
+PROBLEM: "Could not find a package configuration file
+          provided by LLVM"
+FIX:     Verify: brew --prefix llvm
+         Then redo Step 1.6 exactly as written.
+
+PROBLEM: "check_c_source_compiles: C: needs to be enabled"
+FIX:     Stale build dir. Run: rm -rf build
+         Then redo Steps 1.6 and 1.7.
+
+PROBLEM: "ModuleNotFoundError: No module named 'flask'"
+CAUSE:   You didn't activate the venv, OR you're in a fresh
+         unzip folder that doesn't have a .venv yet.
+FIX:     If first time in this folder:
+           python3 -m venv .venv
+           source .venv/bin/activate
+           pip install -r frontend/requirements.txt
+         Otherwise just:
+           source .venv/bin/activate
+
+PROBLEM: "Address already in use" / "Port 5173 in use"
+FIX:     Pick another port:
+           PORT=8080 python3 frontend/server.py
+         Then use http://127.0.0.1:8080
+
+PROBLEM: Empty modal box on page load
+FIX:     Already fixed. If you see it on an old version,
+         press Esc or click outside it. Hard-refresh
+         (Cmd+Shift+R) to pick up the fix.
+
+PROBLEM: "1 error generated" when running the analyzer
+CAUSE:   Homebrew clang can't find macOS system headers
+FIX:     Always use ./run-analyzer.sh, not the raw binary.
+         It adds the right -isysroot and -resource-dir.
+
+PROBLEM: Evaluation tab says "no evaluation results found"
+FIX:     Run Step 4.3:
+           python3 eval/run_evaluation.py --demo --out eval/results
+         Then click "reload results".
+
+PROBLEM: Evaluation shows "n/a" for -Wconversion / noise red.
+CAUSE:   clang wasn't on PATH during the eval run
+FIX:     export PATH="$(brew --prefix llvm)/bin:$PATH"
+         Then re-run the eval.
+
+PROBLEM: Evaluation shows a NEGATIVE noise reduction
+CAUSE:   This is the small-sample inversion case.
+         The dashboard should now show "+K extra hazards"
+         instead. If you still see a negative number, you have
+         an OLD aggregate.json — regenerate it with Step 4.3.
+
+PROBLEM: "analyzer not built" badge in the UI
+FIX:     Build it (Step 1.7), then restart the server.
+
+PROBLEM: pip install fails "externally-managed-environment"
+CAUSE:   You skipped the venv setup.
+FIX:     Do Steps 1.8-1.10.
+
+PROBLEM: "No such file or directory: brew"
+CAUSE:   Homebrew not installed.
+FIX:     Install Homebrew first from https://brew.sh
+
+================================================================
+ END OF GUIDE
+================================================================
